@@ -1,3 +1,9 @@
+# Output file parquet
+
+*.parquet
+*.csv
+ny_taxi/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

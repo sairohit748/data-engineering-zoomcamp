@@ -1,0 +1,22 @@
+docker run -it --rm \
+  -e POSTGRES_USER="root" \
+  -e POSTGRES_PASSWORD="root" \
+  -e POSTGRES_DB="ny_taxi" \
+  -v ny_taxi_postgres_data:/var/lib/postgresql \
+  -p 5432:5432 \
+  postgres:18
+
+
+uv run python ./pipeline_notebook.py --pg-user root --pg-pass root --pg-db ny_taxi --pg-port 5432 --target-table taxi_zones --data-loc https://github.com/DataTalksClub/nyc-tlc-data/releases/download/misc/taxi_zone_lookup.csv --data-form csv --data-opt '{ "dtype": {"LocationID": "int64", "Borough": "object", "Zone": "object", "service_zone": "object"}, "chunksize":100000, "iterator":"True" }' --replace True
+
+uv run python ./pipeline_notebook.py --pg-user root --pg-pass root --pg-db ny_taxi --pg-port 5432 --target-table yellow_taxi_data --data-loc https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2025-11.parquet --data-form parquet --data-opt '{ "engine":"pyarrow" }' --replace True
+
+
+
+docker run -it --rm --network data-engineering-zoomcamp_default pipeline_image_v3 
+--pg-user root 
+--pg-pass root 
+--pg-host pgdatabase 
+--pg-db ny_taxi 
+--pg-port 5432 
+--target-table yellow_taxi_data
